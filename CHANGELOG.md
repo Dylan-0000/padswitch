@@ -23,3 +23,7 @@ First public release.
 - English and Spanish interface.
 - Unit tests against a fake sysfs tree and GitHub Actions CI.
 - Imports the controller list from the earlier prototype (`~/.config/controller-switch.json`).
+- Release packages built by GitHub Actions on every `v*` tag: `.deb`, `.rpm`, a thin
+  `AppImage` and `SHA256SUMS`.
+- `padswitch install` / `padswitch uninstall`: system-wide install without `make`
+  (used by the AppImage, the packagers and `make install`).

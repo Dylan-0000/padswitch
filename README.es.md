@@ -1,6 +1,7 @@
 # padswitch
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Dylan-0000/padswitch)](../../releases/latest)
 ![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)
 
 Un interruptor para **mandos USB** en Linux. Apágalo y todo el sistema (juegos, Steam,
@@ -50,18 +51,43 @@ teclado o un ratón.
   vez de quedarse en la bandeja. En GNOME hace falta además una extensión de bandeja; KDE
   Plasma la trae de serie.
 
-## Instalación
+## Descarga
+
+Descarga el paquete para tu sistema desde la **[última versión](../../releases/latest)**
+(estos enlaces apuntan siempre a la más reciente):
+
+| Tu sistema | Descarga | Instalación |
+|---|---|---|
+| Debian, Ubuntu, Linux Mint, Pop!_OS… | [`padswitch_all.deb`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch_all.deb) | `sudo apt install ./padswitch_all.deb` |
+| Fedora, openSUSE… | [`padswitch.noarch.rpm`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch.noarch.rpm) | `sudo dnf install ./padswitch.noarch.rpm` |
+| Cualquier distro x86_64 | [`padswitch-x86_64.AppImage`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch-x86_64.AppImage) | `chmod +x padswitch-x86_64.AppImage` y luego, una sola vez, `sudo ./padswitch-x86_64.AppImage install` |
+
+Comprueba la descarga con el archivo [`SHA256SUMS`](https://github.com/Dylan-0000/padswitch/releases/latest/download/SHA256SUMS):
+`sha256sum -c --ignore-missing SHA256SUMS`.
+
+Notas:
+
+- El **.deb** es la vía mejor probada (es lo que usa el autor). El **.rpm** se genera
+  automáticamente y todavía no se ha probado en un Fedora real; avisa si da problemas.
+- El **AppImage** es *ligero*: trae padswitch pero usa el Python 3 y GTK 3 de tu sistema, que
+  casi todos los escritorios ya tienen. Para cambiar el estado de un mando hace falta un
+  ayudante con root, y root no puede leer el montaje de un AppImage, así que
+  `sudo ./padswitch-x86_64.AppImage install` copia padswitch a `/usr/local` una sola vez.
+  Después puedes ejecutar el AppImage o `padswitch`.
+- Cada versión incluye además los archivos *Source code* que genera GitHub.
+
+## Instalar desde el código
 
 ```bash
-git clone <este repositorio>
+git clone https://github.com/Dylan-0000/padswitch.git
 cd padswitch
 sudo make install            # instala en /usr/local; usa PREFIX=/usr para cambiarlo
 ```
 
 Para quitarlo: `sudo make uninstall`. Para probarlo sin instalar: `make run`.
 
-El paquete y el ayudante se instalan **como root**, de modo que `pkexec` nunca ejecuta un
-archivo que puedas modificar.
+Todo, incluido el ayudante con privilegios, se instala **como root**, de modo que `pkexec`
+nunca ejecuta un archivo que puedas modificar.
 
 ## Uso
 

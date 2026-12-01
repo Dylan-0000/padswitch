@@ -1,6 +1,7 @@
 # padswitch
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Dylan-0000/padswitch)](../../releases/latest)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 An on/off switch for **USB game controllers** on Linux. Flip it off and the whole system
@@ -49,18 +50,42 @@ buttons), the same signal the kernel and SDL use to tell a gamepad from a keyboa
   app instead of hiding it in the tray. On GNOME you also need an AppIndicator/tray
   extension; KDE Plasma supports trays out of the box.
 
-## Install
+## Download
+
+Grab the package for your system from the **[latest release](../../releases/latest)**
+(these links always point to the newest version):
+
+| Your system | Download | Install |
+|---|---|---|
+| Debian, Ubuntu, Linux Mint, Pop!_OS… | [`padswitch_all.deb`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch_all.deb) | `sudo apt install ./padswitch_all.deb` |
+| Fedora, openSUSE… | [`padswitch.noarch.rpm`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch.noarch.rpm) | `sudo dnf install ./padswitch.noarch.rpm` |
+| Any x86_64 distro | [`padswitch-x86_64.AppImage`](https://github.com/Dylan-0000/padswitch/releases/latest/download/padswitch-x86_64.AppImage) | `chmod +x padswitch-x86_64.AppImage`, then `sudo ./padswitch-x86_64.AppImage install` once |
+
+Verify a download with the [`SHA256SUMS`](https://github.com/Dylan-0000/padswitch/releases/latest/download/SHA256SUMS)
+file: `sha256sum -c --ignore-missing SHA256SUMS`.
+
+Notes:
+
+- The **.deb** is the best-tested route (it is what the author runs). The **.rpm** is built
+  automatically and has not been tried on a real Fedora system yet; please report problems.
+- The **AppImage** is *thin*: it brings padswitch but uses your system's Python 3 and GTK 3,
+  which almost every desktop already has. Switching a controller needs a root-owned helper,
+  and root cannot read an AppImage's mount, so `sudo ./padswitch-x86_64.AppImage install` copies
+  padswitch into `/usr/local` once. Afterwards you can run either the AppImage or `padswitch`.
+- Every release also has GitHub's automatic *Source code* archives.
+
+## Install from source
 
 ```bash
-git clone <this repository>
+git clone https://github.com/Dylan-0000/padswitch.git
 cd padswitch
 sudo make install            # installs to /usr/local; use PREFIX=/usr to change
 ```
 
 Remove it with `sudo make uninstall`. To try it without installing: `make run`.
 
-The package and the helper are installed **root-owned**, so `pkexec` never runs a file you
-can edit.
+Everything, including the privileged helper, is installed **root-owned**, so `pkexec` never
+runs a file you can edit.
 
 ## Usage
 

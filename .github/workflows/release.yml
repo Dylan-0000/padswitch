@@ -1,0 +1,78 @@
+name: Release
+
+# Push a tag such as v0.1.0 (it must match src/padswitch/__init__.py) and this
+# builds the packages and publishes them on the Releases page.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag must match the package version
+        run: |
+          v=$(PYTHONPATH=src python3 -c 'import padswitch; print(padswitch.__version__)')
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package version v$v" >&2
+            exit 1
+          fi
+
+      - name: Tests
+        run: python3 -m unittest discover -s tests -t .
+
+      - name: Build .deb
+        run: sh packaging/build-deb.sh
+
+      - name: Build .rpm
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm ruby ruby-dev build-essential
+          sudo gem install --no-document fpm
+          sh packaging/build-rpm.sh
+
+      - name: Build AppImage
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          APPIMAGETOOL="$RUNNER_TEMP/appimagetool" sh packaging/build-appimage.sh
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum padswitch_all.deb padswitch.noarch.rpm padswitch-x86_64.AppImage > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Release notes
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          {
+            awk -v v="$ver" '
+              $0 ~ "^## \\[" v "\\]" { found = 1; next }
+              /^## \[/ { found = 0 }
+              found' CHANGELOG.md
+            echo
+            echo "### Downloads"
+            echo
+            echo "- **padswitch_all.deb**: Debian, Ubuntu, Linux Mint... (\`sudo apt install ./padswitch_all.deb\`)"
+            echo "- **padswitch.noarch.rpm**: Fedora, openSUSE... (\`sudo dnf install ./padswitch.noarch.rpm\`)"
+            echo "- **padswitch-x86_64.AppImage**: any x86_64 distro with Python 3 and GTK 3; run \`sudo ./padswitch-x86_64.AppImage install\` once"
+            echo "- **SHA256SUMS**: check your download with \`sha256sum -c SHA256SUMS\`"
+          } > "$RUNNER_TEMP/notes.md"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/padswitch_all.deb dist/padswitch.noarch.rpm \
+            dist/padswitch-x86_64.AppImage dist/SHA256SUMS \
+            --title "padswitch $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag

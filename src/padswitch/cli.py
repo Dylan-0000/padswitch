@@ -82,6 +82,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="start hidden in the system tray (for autostart)",
     )
+    for name, text in (
+        ("install", "install padswitch system-wide (needs root; AppImage/checkout)"),
+        ("uninstall", "remove a system-wide install made by 'install'"),
+    ):
+        sp = sub.add_parser(name, help=text)
+        sp.add_argument("--prefix", default="/usr/local", help="install prefix (default: /usr/local)")
+        sp.add_argument("--destdir", default="", help="stage into this directory (packaging)")
     ls = sub.add_parser("list", help="list USB game controllers")
     ls.add_argument("--json", action="store_true", help="machine-readable output")
     for name, text in (
@@ -103,6 +110,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .gui import run
 
         return run(background=getattr(args, "background", False))
+
+    if cmd in ("install", "uninstall"):
+        from . import install as installer
+
+        try:
+            if cmd == "install":
+                installer.install(args.prefix, args.destdir)
+            else:
+                installer.uninstall(args.prefix, args.destdir)
+        except installer.InstallError as exc:
+            print(f"padswitch: {t(str(exc))}", file=sys.stderr)
+            return 1
+        print(t("installed" if cmd == "install" else "uninstalled", prefix=args.prefix))
+        return 0
 
     pads = current_pads()
 

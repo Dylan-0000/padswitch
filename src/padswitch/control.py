@@ -29,9 +29,13 @@ def helper_path() -> Optional[str]:
     override = os.environ.get("PADSWITCH_HELPER")
     candidates = [override] if override else []
     candidates += list(_HELPER_CANDIDATES)
-    candidates.append(
-        str(Path(__file__).resolve().parents[2] / "libexec" / "padswitch-helper")
-    )
+    # A checkout is a fine place for the helper during development, but not
+    # inside an AppImage: its FUSE mount is unreadable for root, so pkexec
+    # could never run anything from there.
+    if not os.environ.get("APPIMAGE"):
+        candidates.append(
+            str(Path(__file__).resolve().parents[2] / "libexec" / "padswitch-helper")
+        )
     for path in candidates:
         if path and os.access(path, os.X_OK):
             return path

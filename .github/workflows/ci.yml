@@ -23,12 +23,30 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -t . -v
 
-  install:
-    runs-on: ubuntu-latest
+  packages:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install into a scratch prefix and run the installed CLI
+      - name: Real system-wide install, then run what was installed
         run: |
-          make install PREFIX="$RUNNER_TEMP/prefix"
-          "$RUNNER_TEMP/prefix/bin/padswitch" --version
-          "$RUNNER_TEMP/prefix/libexec/padswitch-helper" 2>&1 | grep -q usage
+          sudo make install PREFIX=/usr
+          padswitch --version
+          /usr/libexec/padswitch-helper 2>&1 | grep -q usage
+          sudo make uninstall PREFIX=/usr
+          if command -v padswitch; then echo "padswitch is still installed" >&2; exit 1; fi
+      - name: Build the .deb and check it
+        run: |
+          sh packaging/build-deb.sh
+          dpkg-deb --info dist/padswitch_all.deb
+          dpkg-deb --contents dist/padswitch_all.deb
+      - name: The .deb installs and works
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ./dist/padswitch_all.deb
+          padswitch --version
+          padswitch list || true   # no controller on a CI runner
+          sudo apt-get remove -y -qq padswitch
+      - name: AppDir assembles and runs
+        run: |
+          sh packaging/build-appimage.sh --appdir-only
+          dist/AppDir/AppRun --version

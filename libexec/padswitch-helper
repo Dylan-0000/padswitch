@@ -1,13 +1,19 @@
 #!/usr/bin/python3 -I
 # Privileged entry point, run through pkexec. See src/padswitch/privileged.py.
-# "make install" replaces the placeholder below with the root-owned package
-# directory; in a source checkout it falls back to ../src.
+# The installer replaces the placeholder below with the root-owned package
+# directory. Run from a source checkout or a bundle it is left alone and the
+# package is looked up next to this script instead.
 import os
 import sys
 
 _pkg = "@PKGDIR@"
 if _pkg.startswith("@"):
-    _pkg = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "src")
+    _here = os.path.dirname(os.path.realpath(__file__))
+    for _rel in (("..", "src"), ("..", "share", "padswitch")):
+        _cand = os.path.normpath(os.path.join(_here, *_rel))
+        if os.path.isfile(os.path.join(_cand, "padswitch", "privileged.py")):
+            _pkg = _cand
+            break
 sys.path.insert(0, _pkg)
 
 from padswitch.privileged import main  # noqa: E402
