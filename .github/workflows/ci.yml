@@ -33,7 +33,10 @@ jobs:
           padswitch --version
           /usr/libexec/padswitch-helper 2>&1 | grep -q usage
           sudo make uninstall PREFIX=/usr
-          if command -v padswitch; then echo "padswitch is still installed" >&2; exit 1; fi
+          # Check the files, not `command -v`: bash caches the path of commands it ran.
+          for f in /usr/bin/padswitch /usr/libexec/padswitch-helper /usr/share/padswitch; do
+            if [ -e "$f" ]; then echo "$f is still installed" >&2; exit 1; fi
+          done
       - name: Build the .deb and check it
         run: |
           sh packaging/build-deb.sh
