@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Controller switch
+Name[es]=Interruptor de mando
+Comment=Switch USB game controllers on and off for the whole system
+Comment[es]=Activa o desactiva el reconocimiento de mandos USB por el sistema
+Exec=padswitch gui
+Icon=padswitch
+Terminal=false
+Categories=Utility;Game;
+Keywords=gamepad;joystick;controller;mando;usb;
+StartupNotify=false

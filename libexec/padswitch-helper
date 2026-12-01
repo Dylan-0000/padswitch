@@ -1,0 +1,15 @@
+#!/usr/bin/python3 -I
+# Privileged entry point, run through pkexec. See src/padswitch/privileged.py.
+# "make install" replaces the placeholder below with the root-owned package
+# directory; in a source checkout it falls back to ../src.
+import os
+import sys
+
+_pkg = "@PKGDIR@"
+if _pkg.startswith("@"):
+    _pkg = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "src")
+sys.path.insert(0, _pkg)
+
+from padswitch.privileged import main  # noqa: E402
+
+sys.exit(main(sys.argv[1:]))
